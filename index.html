@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HerMood.Today — Your Personal Cycle Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --dark:          #0C0520;
+      --dark-2:        #150830;
+      --purple-1:      #6D28D9;
+      --purple-2:      #8B5CF6;
+      --purple-3:      #C4B5FD;
+      --purple-soft:   #F5F3FF;
+      --pink:          #EC4899;
+      --white:         #FFFFFF;
+      --gray-50:       #F9FAFB;
+      --gray-100:      #F3F4F6;
+      --gray-200:      #E5E7EB;
+      --gray-500:      #6B7280;
+      --gray-700:      #374151;
+      --gray-900:      #111827;
+      --shadow-md:     0 4px 24px rgba(0,0,0,0.08);
+      --shadow-purple: 0 8px 36px rgba(109,40,217,0.4);
+      --radius-sm:     12px;
+      --radius-md:     20px;
+      --radius-lg:     28px;
+      --radius-btn:    100px;
+      --max-w:         560px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--gray-900);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ── STICKY HEADER ── */
+    #sticky-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: rgba(12,5,32,0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 11px 16px;
+    }
+
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-logo img {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .header-logo-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+
+    .header-logo-name .logo-dot { color: #C084FC; }
+
+    .header-timer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .timer-dot {
+      width: 7px; height: 7px;
+      background: #F472B6;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: blink 1.6s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%,100% { opacity:1; } 50% { opacity:0.4; }
+    }
+
+    .timer-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.3;
+    }
+
+    .timer-text strong { color: #F472B6; font-weight: 700; }
+
+    #countdown {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #F472B6;
+    }
+
+    .btn-header {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #7C3AED, #EC4899);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 20px;
+      border-radius: var(--radius-btn);
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.45);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-header:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-header:active { transform: translateY(0); }
+
+    /* ── FADE-UP ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s cubic-bezier(0.22,1,0.36,1), transform 0.6s cubic-bezier(0.22,1,0.36,1);
+    }
+    .fade-up.visible { opacity:1; transform:translateY(0); }
+    .fade-up.delay-1 { transition-delay: 0.08s; }
+    .fade-up.delay-2 { transition-delay: 0.16s; }
+    .fade-up.delay-3 { transition-delay: 0.24s; }
+    .fade-up.delay-4 { transition-delay: 0.32s; }
+
+    /* ── HERO ── */
+    #hero {
+      background: var(--dark);
+      padding-top: 68px;
+      padding-bottom: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow-1 {
+      position: absolute;
+      top: -80px; left: 50%;
+      transform: translateX(-50%);
+      width: 480px; height: 480px;
+      background: radial-gradient(circle, rgba(124,58,237,0.2) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      top: 60%; right: -80px;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(236,72,153,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      padding: 36px 20px 0;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-name .logo-dot {
+      color: #C084FC;
+    }
+
+    .hero-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(196,181,253,0.1);
+      border: 1px solid rgba(196,181,253,0.18);
+      border-radius: 100px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--purple-3);
+      letter-spacing: 0.2px;
+      margin-bottom: 20px;
+    }
+
+    .hero-chip-dot {
+      width: 5px; height: 5px;
+      background: var(--purple-3);
+      border-radius: 50%;
+    }
+
+    .headline-xl {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 900;
+      font-size: 48px;
+      line-height: 1.06;
+      letter-spacing: -1.5px;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .hero-subhead {
+      font-size: 16px;
+      line-height: 1.65;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 28px;
+      max-width: 380px;
+    }
+
+    .app-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 36px;
+      flex-wrap: wrap;
+    }
+
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.65);
+    }
+
+    .badge-stars { color: #FCD34D; font-size: 11px; letter-spacing: 1px; }
+    .badge-green { color: #86EFAC; font-size: 14px; }
+
+    /* Hero photo — full-width strip below text */
+    .hero-photo-wrap {
+      width: 100%;
+      margin-top: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-photo {
+      width: 100%;
+      /* narrow screens: 300px fixed; wide screens: grows with viewport, max 540px */
+      height: clamp(300px, 28vw, 540px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 55%;
+      display: block;
+    }
+
+    /* Scroll hint chevrons */
+    .scroll-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .scroll-hint svg {
+      width: 22px; height: 22px;
+      stroke: rgba(255,255,255,0.55);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: block;
+    }
+
+    .scroll-hint svg:nth-child(1) { animation: chevron-bounce 1.6s ease-in-out infinite; }
+    .scroll-hint svg:nth-child(2) { animation: chevron-bounce 1.6s ease-in-out 0.2s infinite; opacity: 0.5; }
+
+    @keyframes chevron-bounce {
+      0%, 100% { transform: translateY(0);   opacity: 0.9; }
+      50%       { transform: translateY(5px); opacity: 0.4; }
+    }
+
+    /* single overlay covering the full image:
+       top → 100% dark, centre → 70% dark (30% image), bottom → 100% dark */
+    .hero-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(12,5,32,1.00)  0%,
+        rgba(12,5,32,0.50) 35%,
+        rgba(12,5,32,0.50) 65%,
+        rgba(12,5,32,1.00) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ── STATS STRIP ── */
+    #stats-strip {
+      background: var(--dark-2);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 22px 20px;
+    }
+
+    .stats-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+
+    .stat-item { text-align: center; }
+
+    .stat-number {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      color: #fff;
+      letter-spacing: -0.5px;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.4);
+      font-weight: 500;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-top: 3px;
+      display: block;
+    }
+
+    .stat-sep {
+      width: 1px;
+      height: 32px;
+      background: rgba(255,255,255,0.07);
+    }
+
+    /* ── GENERAL SECTIONS ── */
+    section { padding: 60px 0; }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--purple-1);
+      margin-bottom: 14px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 18px; height: 2px;
+      background: var(--purple-1);
+      border-radius: 2px;
+    }
+
+    .section-label-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: rgba(196,181,253,0.7);
+      margin-bottom: 14px;
+    }
+
+    .section-label-light::before {
+      content: '';
+      display: block;
+      width: 18px; height: 2px;
+      background: rgba(196,181,253,0.5);
+      border-radius: 2px;
+    }
+
+    .headline-lg {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      line-height: 1.1;
+      letter-spacing: -0.8px;
+      color: var(--gray-900);
+      margin-bottom: 14px;
+    }
+
+    .headline-md {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1.18;
+      letter-spacing: -0.5px;
+      color: var(--gray-900);
+      margin-bottom: 14px;
+    }
+
+    .subhead {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--gray-500);
+    }
+
+    .purple-word {
+      background: linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .purple-word-light {
+      background: linear-gradient(135deg, #C084FC 0%, #F9A8D4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── AGITATE ── */
+    #agitate { background: var(--white); }
+
+    .pain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .pain-item {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-left: 3px solid #F87171;
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .pain-emoji { font-size: 20px; flex-shrink: 0; }
+
+    .pain-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--gray-700);
+      line-height: 1.4;
+    }
+
+    /* ── SOLUTION ── */
+    #solution {
+      background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #solution::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(139,92,246,0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .solution-intro {
+      font-size: 15px;
+      color: var(--gray-500);
+      margin: 6px 0 24px;
+    }
+
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .benefit-card {
+      background: var(--white);
+      border: 1px solid rgba(139,92,246,0.1);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      box-shadow: 0 2px 16px rgba(109,40,217,0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .benefit-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(109,40,217,0.1);
+    }
+
+    .benefit-icon-wrap {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+
+    .benefit-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .benefit-desc {
+      font-size: 12px;
+      color: var(--gray-500);
+      line-height: 1.5;
+    }
+
+    /* ── SOCIAL PROOF ── */
+    #social-proof-1, #social-proof-2 { background: var(--white); }
+
+    .reviews-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .review-card {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+    }
+
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+
+    .review-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7C3AED, #C084FC);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .review-meta { flex: 1; }
+
+    .review-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--gray-900);
+    }
+
+    .review-stars {
+      color: #F59E0B;
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    .review-verified {
+      font-size: 11px;
+      color: #059669;
+      font-weight: 600;
+    }
+
+    .review-quote {
+      font-size: 14px;
+      color: var(--gray-700);
+      line-height: 1.65;
+    }
+
+    /* ── PRICING ── */
+    #pricing { background: var(--gray-50); }
+
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .pricing-green-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ECFDF5;
+      border: 1px solid #6EE7B7;
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: #047857;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .pricing-placeholder {
+      background: var(--white);
+      border: 1.5px dashed rgba(109,40,217,0.22);
+      border-radius: var(--radius-lg);
+      padding: 48px 24px;
+      text-align: center;
+      box-shadow: 0 2px 16px rgba(109,40,217,0.04);
+    }
+
+    .pricing-placeholder-icon { font-size: 28px; margin-bottom: 10px; }
+
+    .pricing-placeholder-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--purple-1);
+      margin-bottom: 5px;
+    }
+
+    .pricing-placeholder-sub {
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+
+    /* ── WHAT YOU GET ── */
+    #what-you-get { background: var(--white); }
+
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 28px;
+    }
+
+    .feature-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+
+    .feature-row:hover { background: var(--gray-50); }
+
+    .feature-check {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-check svg { width: 13px; height: 13px; }
+
+    .feature-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--gray-900);
+      margin-bottom: 1px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--gray-500);
+      line-height: 1.45;
+    }
+
+    /* ── REFRAME (DARK) ── */
+    #reframe {
+      background: var(--dark);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #reframe::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 380px; height: 380px;
+      background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .reframe-inner { position: relative; z-index: 1; }
+
+    .reframe-photo {
+      width: 100%;
+      height: 220px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .reframe-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+    }
+
+    .reframe-photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 35%, rgba(12,5,32,0.55) 100%);
+    }
+
+    .headline-reframe {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 32px;
+      line-height: 1.14;
+      letter-spacing: -0.6px;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+
+    .reframe-body {
+      font-size: 15px;
+      line-height: 1.75;
+      color: rgba(255,255,255,0.55);
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .reframe-body strong { color: rgba(255,255,255,0.88); }
+
+    .btn-reframe {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 32px;
+      background: linear-gradient(135deg, #7C3AED, #8B5CF6);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 16px 32px;
+      border-radius: var(--radius-btn);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(124,58,237,0.5), 0 0 0 1px rgba(196,181,253,0.18);
+      width: 100%;
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-reframe:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(124,58,237,0.6); }
+    .btn-reframe:active { transform: translateY(0); }
+
+    /* ── TRIAL TIMELINE ── */
+    #trial-timeline { background: var(--gray-50); }
+
+    .timeline-wrap {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-md);
+      margin-top: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6D28D9, #8B5CF6, #EC4899);
+    }
+
+    .timeline-steps {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .timeline-steps::before {
+      content: '';
+      position: absolute;
+      top: 19px;
+      left: 44px; right: 44px;
+      height: 2px;
+      background: linear-gradient(90deg, #6D28D9, #EC4899);
+      z-index: 0;
+    }
+
+    .timeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-dot {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, #6D28D9, #8B5CF6);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      box-shadow: 0 4px 14px rgba(109,40,217,0.3);
+    }
+
+    .step-label {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      color: var(--gray-900);
+      text-align: center;
+    }
+
+    .step-sub {
+      font-size: 11px;
+      color: var(--gray-500);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .timeline-note {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--gray-200);
+      text-align: center;
+      font-size: 13px;
+      color: var(--gray-500);
+      line-height: 1.5;
+    }
+
+    .timeline-note strong { color: var(--gray-900); }
+
+    /* ── FAQ ── */
+    #faq { background: var(--white); }
+
+    .faq-list {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .faq-item {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-item.open { border-color: rgba(109,40,217,0.28); }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--gray-900);
+      line-height: 1.4;
+      transition: background 0.15s;
+    }
+
+    .faq-question:hover { background: rgba(109,40,217,0.025); }
+
+    .faq-chevron {
+      flex-shrink: 0;
+      width: 25px; height: 25px;
+      background: var(--gray-100);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .faq-chevron svg {
+      width: 12px; height: 12px;
+      stroke: var(--gray-500);
+      transition: stroke 0.2s, transform 0.3s;
+    }
+
+    .faq-item.open .faq-chevron { background: linear-gradient(135deg, #6D28D9, #8B5CF6); }
+    .faq-item.open .faq-chevron svg { stroke: #fff; transform: rotate(180deg); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    .faq-item.open .faq-answer { max-height: 280px; }
+
+    .faq-answer-inner {
+      padding: 0 18px 16px;
+      font-size: 14px;
+      color: var(--gray-500);
+      line-height: 1.65;
+      border-top: 1px solid var(--gray-200);
+      padding-top: 13px;
+    }
+
+    /* ── FINAL CTA ── */
+    #final-cta {
+      background: var(--dark);
+      text-align: center;
+      padding: 68px 0 84px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #final-cta::before {
+      content: '';
+      position: absolute;
+      top: -60px; left: 50%;
+      transform: translateX(-50%);
+      width: 360px; height: 360px;
+      background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .final-cta-inner { position: relative; z-index: 1; }
+
+    .headline-cta {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 34px;
+      line-height: 1.12;
+      letter-spacing: -0.7px;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .cta-sub {
+      font-size: 15px;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 30px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #7C3AED, #8B5CF6);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      padding: 18px 40px;
+      border-radius: var(--radius-btn);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 36px rgba(124,58,237,0.5), 0 0 0 1px rgba(196,181,253,0.18);
+      width: 100%;
+      transition: transform 0.15s, box-shadow 0.15s;
+      text-decoration: none;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(124,58,237,0.6); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-arrow { font-size: 18px; }
+
+    .trust-badges {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .payment-icons {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pay-badge {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.3px;
+    }
+
+    .cta-footer-note {
+      margin-top: 22px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.25);
+      line-height: 1.5;
+    }
+
+    /* ── DIVIDERS ── */
+    .divider { height: 1px; background: var(--gray-200); }
+    .divider-dark { height: 1px; background: rgba(255,255,255,0.06); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 420px) {
+      .headline-xl { font-size: 38px; }
+      .headline-lg { font-size: 30px; }
+      .headline-md { font-size: 24px; }
+      .headline-cta { font-size: 28px; }
+      .benefit-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 340px) {
+      .headline-xl { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════ 1. STICKY HEADER ═══════ -->
+  <header id="sticky-header">
+    <div class="header-inner">
+      <div class="header-timer">
+        <span class="timer-dot"></span>
+        <div class="timer-text">
+          Offer expires in&nbsp;<strong><span id="countdown">4:59</span></strong>
+        </div>
+      </div>
+      <button class="btn-header" onclick="scrollToPricing()">Get my guide</button>
+    </div>
+  </header>
+
+
+  <!-- ═══════ 2. HERO ═══════ -->
+  <section id="hero">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+
+    <div class="hero-top">
+
+      <div class="fade-up">
+        <div class="logo-badge">
+          <div class="logo-icon">
+            <img src="icon.png" alt="HerMood.Today" style="width:40px;height:40px;object-fit:cover;display:block;border-radius:12px;">
+          </div>
+          <span class="logo-name">HerMood<span class="logo-dot">.Today</span></span>
+        </div>
+      </div>
+
+      <div class="fade-up delay-1">
+        <div class="hero-chip">
+          <span class="hero-chip-dot"></span>
+          Your personalized plan is ready
+        </div>
+        <h1 class="headline-xl">
+          She didn't change.<br />
+          You just didn't<br />
+          have the <span class="purple-word-light">map.</span>
+        </h1>
+        <p class="hero-subhead">
+          Based on your answers, we built your personal cycle guide —
+          so you always know what she's feeling, before she has to say it.
+        </p>
+      </div>
+
+      <div class="fade-up delay-2">
+        <div class="app-badges-row">
+          <div class="app-badge">
+            <span class="badge-stars">★★★★★</span>
+            4.8 App Store
+          </div>
+          <div class="app-badge">
+            <span class="badge-green">●</span>
+            47,000+ men
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="hero-photo-wrap fade-up delay-3">
+      <div class="hero-photo">
+        <img
+          src="https://images.unsplash.com/reserve/Af0sF2OS5S5gatqrKzVP_Silhoutte.jpg?q=80&w=2074&auto=format&fit=crop"
+          alt="Couple silhouette"
+        />
+        <div class="scroll-hint" onclick="document.getElementById('agitate').scrollIntoView({behavior:'smooth'})" style="cursor:pointer;">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ═══════ 3. AGITATE ═══════ -->
+  <section id="agitate">
+    <div class="page-wrap">
+
+      <div class="fade-up">
+        <div class="section-label">Sound familiar</div>
+        <h2 class="headline-md">You've been here before.</h2>
+        <p class="subhead">Every man in a relationship knows this feeling.</p>
+      </div>
+
+      <div class="pain-list">
+        <div class="pain-item fade-up delay-1">
+          <span class="pain-emoji">😶</span>
+          <span class="pain-text">She goes quiet — and you don't know why</span>
+        </div>
+        <div class="pain-item fade-up delay-2">
+          <span class="pain-emoji">🔥</span>
+          <span class="pain-text">You say the wrong thing at the worst moment</span>
+        </div>
+        <div class="pain-item fade-up delay-3">
+          <span class="pain-emoji">💔</span>
+          <span class="pain-text">Another fight that didn't have to happen</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ═══════ 4. PRICING ═══════ -->
+  <section id="pricing">
+    <div class="page-wrap">
+
+      <div class="fade-up pricing-header">
+        <div class="section-label">Start today</div>
+        <h2 class="headline-md">Start your free 7-day trial.<br />Cancel anytime.</h2>
+        <p class="subhead">No charge until day 8. Takes 30 seconds.</p>
+        <div class="pricing-green-badge">🔒&nbsp; 100% secure · No commitment</div>
+      </div>
+
+      <div class="fade-up delay-1">
+        <div class="pricing-placeholder">
+          <div class="pricing-placeholder-icon">🧩</div>
+          <div class="pricing-placeholder-title">Web2Wave Pricing Block</div>
+          <div class="pricing-placeholder-sub">[ web2wave pricing block goes here ]</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ═══════ 5. SOLUTION ═══════ -->
+  <section id="solution">
+    <div class="page-wrap">
+
+      <div class="fade-up">
+        <div class="section-label">The breakthrough</div>
+        <h2 class="headline-lg">What if you knew —<br /><span class="purple-word">3 days in advance?</span></h2>
+        <p class="solution-intro">HerMood tracks her cycle and tells you exactly:</p>
+      </div>
+
+      <div class="benefit-grid">
+        <div class="benefit-card fade-up delay-1">
+          <div class="benefit-icon-wrap">🤗</div>
+          <div class="benefit-title">When she needs closeness</div>
+          <div class="benefit-desc">And exactly how to give it</div>
+        </div>
+        <div class="benefit-card fade-up delay-2">
+          <div class="benefit-icon-wrap">🌬️</div>
+          <div class="benefit-title">When to give space</div>
+          <div class="benefit-desc">And how not to take it personally</div>
+        </div>
+        <div class="benefit-card fade-up delay-3">
+          <div class="benefit-icon-wrap">💬</div>
+          <div class="benefit-title">Deep conversation windows</div>
+          <div class="benefit-desc">When she's most open to really talking</div>
+        </div>
+        <div class="benefit-card fade-up delay-4">
+          <div class="benefit-icon-wrap">✨</div>
+          <div class="benefit-title">Intimacy timing</div>
+          <div class="benefit-desc">When it'll feel natural — not forced</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ═══════ 6. FEATURES ═══════ -->
+  <section id="what-you-get">
+    <div class="page-wrap">
+
+      <div class="fade-up">
+        <div class="section-label">What's inside</div>
+        <h2 class="headline-md">Here's what changes<br />after day one.</h2>
+      </div>
+
+      <div class="feature-list">
+
+        <div class="feature-row fade-up delay-1">
+          <div class="feature-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="feature-body">
+            <div class="feature-title">Daily morning insight</div>
+            <div class="feature-desc">Know her mood before breakfast — every single day</div>
+          </div>
+        </div>
+
+        <div class="feature-row fade-up delay-1">
+          <div class="feature-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="feature-body">
+            <div class="feature-title">Tension alerts</div>
+            <div class="feature-desc">2–3 days warning before the hard days hit</div>
+          </div>
+        </div>
+
+        <div class="feature-row fade-up delay-2">
+          <div class="feature-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="feature-body">
+            <div class="feature-title">What to say (and not say)</div>
+            <div class="feature-desc">Real scripts for real situations — no guessing</div>
+          </div>
+        </div>
+
+        <div class="feature-row fade-up delay-2">
+          <div class="feature-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="feature-body">
+            <div class="feature-title">Intimacy window</div>
+            <div class="feature-desc">Know when she's most open, emotionally and physically</div>
+          </div>
+        </div>
+
+        <div class="feature-row fade-up delay-3">
+          <div class="feature-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="feature-body">
+            <div class="feature-title">Multi-profile support</div>
+            <div class="feature-desc">Track more than one person if you need to</div>
+          </div>
+        </div>
+
+        <div class="feature-row fade-up delay-3">
+          <div class="feature-check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#6D28D9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="feature-body">
+            <div class="feature-title">Smart reminders</div>
+            <div class="feature-desc">So you never miss a shift — even on busy days</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ═══════ 7. SOCIAL PROOF 1 ═══════ -->
+  <section id="social-proof-1">
+    <div class="page-wrap">
+
+      <div class="fade-up">
+        <div class="section-label">Real results</div>
+        <h2 class="headline-md">Men who stopped<br />being surprised.</h2>
+      </div>
+
+      <div class="reviews-wrap">
+
+        <div class="review-card fade-up delay-1">
+          <div class="review-header">
+            <div class="review-avatar">M</div>
+            <div class="review-meta">
+              <div class="review-name">Mark, 31 · together 4 years</div>
+              <div class="review-stars">★★★★★</div>
+            </div>
+            <span class="review-verified">✓ Verified</span>
+          </div>
+          <p class="review-quote">"I used to think she was just moody. Now I check HerMood in the morning and I actually know what kind of day it's going to be. First time in 4 years I feel like I understand her."</p>
+        </div>
+
+        <div class="review-card fade-up delay-2">
+          <div class="review-header">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#0891B2,#67E8F9);">D</div>
+            <div class="review-meta">
+              <div class="review-name">Daniel, 28 · together 2 years</div>
+              <div class="review-stars">★★★★★</div>
+            </div>
+            <span class="review-verified">✓ Verified</span>
+          </div>
+          <p class="review-quote">"We haven't had a stupid argument in 6 weeks. I knew when to back off. She noticed. Things changed fast."</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-dark" style="background:rgba(12,5,32,0.35);"></div>
+
+
+  <!-- ═══════ 8. REFRAME (DARK) ═══════ -->
+  <section id="reframe">
+    <div class="page-wrap">
+      <div class="reframe-inner fade-up">
+
+        <div class="reframe-photo">
+          <img
+            src="https://images.unsplash.com/photo-1494774157365-9e04c6720e47?q=80&w=2340&auto=format&fit=crop&crop=faces,center"
+            alt="Couple connection"
+          />
+        </div>
+
+        <div class="section-label-light">A word on this</div>
+        <h2 class="headline-reframe">This isn't manipulation.<br />It's <span class="purple-word-light">empathy with a map.</span></h2>
+        <p class="reframe-body">
+          Understanding her cycle doesn't mean controlling her.<br />
+          It means showing up for her — at the right moment, in the right way.<br /><br />
+          The men who do this don't have fewer fights because they're smarter.
+          They have fewer fights because they <strong>stopped being surprised.</strong>
+        </p>
+
+        <button class="btn-reframe" onclick="scrollToPricing()">
+          Get my daily relationship guide <span class="btn-arrow">→</span>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ═══════ 9. SOCIAL PROOF 2 ═══════ -->
+  <section id="social-proof-2">
+    <div class="page-wrap">
+
+      <div class="fade-up">
+        <div class="section-label">More stories</div>
+        <h2 class="headline-md">The shift is real.</h2>
+      </div>
+
+      <div class="reviews-wrap">
+
+        <div class="review-card fade-up delay-1">
+          <div class="review-header">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#059669,#6EE7B7);">J</div>
+            <div class="review-meta">
+              <div class="review-name">James, 34</div>
+              <div class="review-stars">★★★★★</div>
+            </div>
+            <span class="review-verified">✓ Verified</span>
+          </div>
+          <p class="review-quote">"My girlfriend asked me what changed. I told her I was just paying more attention. She cried. Good tears."</p>
+        </div>
+
+        <div class="review-card fade-up delay-2">
+          <div class="review-header">
+            <div class="review-avatar" style="background:linear-gradient(135deg,#B45309,#FCD34D);">R</div>
+            <div class="review-meta">
+              <div class="review-name">Ryan, 26</div>
+              <div class="review-stars">★★★★★</div>
+            </div>
+            <span class="review-verified">✓ Verified</span>
+          </div>
+          <p class="review-quote">"Honestly thought this was BS. Tried it for a week. Now I'm on month three."</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ═══════ 10. TRIAL TIMELINE ═══════ -->
+  <section id="trial-timeline">
+    <div class="page-wrap">
+
+      <div class="fade-up">
+        <div class="section-label">How the trial works</div>
+        <h2 class="headline-md">Zero risk.<br />Full access from day one.</h2>
+      </div>
+
+      <div class="fade-up delay-1">
+        <div class="timeline-wrap">
+          <div class="timeline-steps">
+
+            <div class="timeline-step">
+              <div class="step-dot">🚀</div>
+              <div class="step-label">TODAY</div>
+              <div class="step-sub">Start free.<br />Full access.</div>
+            </div>
+
+            <div class="timeline-step">
+              <div class="step-dot">🔔</div>
+              <div class="step-label">DAY 7</div>
+              <div class="step-sub">Reminder<br />sent to you.</div>
+            </div>
+
+            <div class="timeline-step">
+              <div class="step-dot">💳</div>
+              <div class="step-label">DAY 8</div>
+              <div class="step-sub">Billing<br />starts.</div>
+            </div>
+
+          </div>
+          <div class="timeline-note">
+            <strong>Cancel any time before Day 8</strong> — no questions asked, no charges.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ═══════ 11. FAQ ═══════ -->
+  <section id="faq">
+    <div class="page-wrap">
+
+      <div class="fade-up">
+        <div class="section-label">Questions</div>
+        <h2 class="headline-md">Good questions.<br />Real answers.</h2>
+      </div>
+
+      <div class="faq-list">
+
+        <div class="faq-item fade-up delay-1">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>Why do I need to enter payment info for a free trial?</span>
+            <span class="faq-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">To reserve your spot. You won't be charged until day 8. Cancel anytime before — no questions asked, no fine print.</div>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up delay-1">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>Is this based on real science?</span>
+            <span class="faq-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">Yes. The 4-phase menstrual cycle is well-documented in behavioral research. HerMood translates that science into daily, practical guidance — no jargon, just actionable insights.</div>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up delay-2">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>What will I actually see in the app every day?</span>
+            <span class="faq-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">Every morning you get a daily card: what phase she's in today, how her hormones are affecting her mood and energy, what she likely needs from you right now, and one specific action you can take. No guessing — just a clear, simple guide for today.</div>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up delay-2">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>How do I find out her cycle dates without making it weird?</span>
+            <span class="faq-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">Most men just ask casually — "hey, when did your last period start?" works fine in most relationships. If that feels awkward, you can estimate based on her mood patterns you've already noticed. HerMood helps you refine the prediction over time, so even a rough starting date is enough to begin.</div>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up delay-2">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>What if her cycle is irregular?</span>
+            <span class="faq-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">HerMood adapts over time. The more you use it, the more accurate it gets — it learns from the data you provide to improve its predictions.</div>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up delay-2">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>Is my data private?</span>
+            <span class="faq-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">100%. We never share or sell personal data. Your information is encrypted and used only to power your own insights.</div>
+          </div>
+        </div>
+
+        <div class="faq-item fade-up delay-3">
+          <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+            <span>Does she need to know I'm using this?</span>
+            <span class="faq-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">That's up to you. Many men share it with their partners — and their partners love it. Others use it quietly and let the results speak. Either way works.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-dark" style="background:rgba(12,5,32,0.35);"></div>
+
+
+  <!-- ═══════ 12. FINAL CTA ═══════ -->
+  <section id="final-cta">
+    <div class="page-wrap">
+      <div class="final-cta-inner fade-up">
+
+        <h2 class="headline-cta">She's not unpredictable.<br />You just didn't <span class="purple-word-light">have this yet.</span></h2>
+        <p class="cta-sub">7 days free · Cancel anytime · Takes 30 seconds to start</p>
+
+        <button class="btn-primary" onclick="scrollToPricing()">
+          Start My Free Trial <span class="btn-arrow">→</span>
+        </button>
+
+        <div class="trust-badges">
+          🔒&nbsp; Guaranteed safe checkout
+        </div>
+
+        <div class="payment-icons">
+          <span class="pay-badge">VISA</span>
+          <span class="pay-badge">Mastercard</span>
+          <span class="pay-badge">PayPal</span>
+          <span class="pay-badge">Apple Pay</span>
+        </div>
+
+        <p class="cta-footer-note">
+          Trusted by men in relationships who want less conflict<br />and more connection.
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+
+  <script>
+    /* COUNTDOWN */
+    (function () {
+      var total = 4 * 60 + 59;
+      var el = document.getElementById('countdown');
+      function tick() {
+        if (total <= 0) { el.textContent = '0:00'; return; }
+        var m = Math.floor(total / 60);
+        var s = total % 60;
+        el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+        total--;
+        setTimeout(tick, 1000);
+      }
+      tick();
+    })();
+
+    /* SCROLL TO PRICING */
+    function scrollToPricing() {
+      var t = document.getElementById('pricing');
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* FAQ ACCORDION */
+    function toggleFaq(btn) {
+      var item = btn.closest('.faq-item');
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function (el) {
+        el.classList.remove('open');
+        el.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    /* FADE-UP ANIMATIONS */
+    (function () {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            obs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      document.querySelectorAll('.fade-up').forEach(function (el) { obs.observe(el); });
+    })();
+  </script>
+
+</body>
+</html>
